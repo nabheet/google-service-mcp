@@ -107,11 +107,13 @@ Goal: answer five questions. This is not an implementation task.
   metadata has **no `registration_endpoint`**, so dynamic client registration
   is unavailable and a pre-registered client is required. Recorded in
   `docs/research/google-mcp-spike.md`.
-- **S-1.** Create an agent-flagged OAuth client (Personal mode onboarding) with
-  a **fixed** loopback callback port. Record client ID and port; keep the secret
-  in an environment variable, never in a file.
+- **S-1.** Done 2026-11-29: agent flag ticked on the existing Desktop client in
+  `opencode-mcp-498623`. Fixed loopback port 8801 (held by the running
+  `opencode serve --service`, which receives the callback). Client ID lives in
+  the host config; the secret stays in an environment variable.
 - **S-2.** OpenCode: add `gmailmcp` as `type: "remote"` with
-  `oauth: { clientId, clientSecret }`. `opencode mcp list` shows connected.
+  `oauth: { client_id, client_secret, callback_port }` (snake_case, V2 schema).
+  `opencode mcp list` shows connected.
 - **S-3.** OpenCode: connect `/mcp/v1`, list tools, call one read tool. Capture
   the tool list.
 - **S-4.** OpenCode: repeat against `/mcp/v1self` for Gmail and Calendar.

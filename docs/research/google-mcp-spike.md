@@ -99,6 +99,44 @@ document, spreadsheet or presentation; Forms; YouTube.
 - Whether `/mcp/v1` approvals render in OpenCode and Claude Code.
 - Whether consumer `@gmail.com` accounts are eligible.
 
+## S-2 — OpenCode remote MCP, measured 2026-11-29
+
+S-1 done: the existing Desktop client in `opencode-mcp-498623` now has *Use
+this client for an AI-powered agent* ticked. Google warns the change takes
+5 minutes to a few hours. Quota observed alongside it: Gmail MCP API requests
+per day = 5,000 per project, 0% used — a separate, much smaller allowance than
+the REST product quotas.
+
+Host under test: OpenCode 2.4.1. V2 config shape is `mcp.servers.<name>` with
+snake_case OAuth fields (`client_id`, `client_secret`, `scope`,
+`callback_port`, `redirect_uri`, `auth_server_metadata_url`). The flat
+`mcp.<name>` form in the published schema is the deprecated one.
+
+Measured on the authorize request OpenCode builds:
+
+- PKCE `S256`, no client secret exposed to the browser.
+- `redirect_uri=http://127.0.0.1:8801/callback`.
+- `resource=https://gmailmcp.googleapis.com/mcp/v1` — RFC 8707 resource
+  indicator is sent, which Google's endpoints require.
+- Scopes are taken from the `401` challenge, not from config: 19 Gmail scopes
+  including `gmail.send` and `gmail.settings.filters`.
+
+Two things that cost time and belong in the bridge's own docs:
+
+1. `{env:VAR}` substitution works in `headers` but **not** in
+   `oauth.client_id`; a placeholder there resolves empty and the host falls
+   through to dynamic client registration, failing with *Incompatible auth
+   server: does not support dynamic client registration*. The client ID must be
+   literal in config.
+2. `callback_port` loses to a port the long-running `opencode serve --service`
+   already holds. 8801 was bound by that service, so a competing listener fails
+   with *Failed to start server. Is port 8801 in use?* while the service itself
+   still receives the callback.
+
+Elicitation: OpenCode documents MCP elicitation as *Input requests* — a form,
+or a link for URL requests, dismissed to cancel. Runtime confirmation still
+pending.
+
 ## Next
 
-Create the agent-flagged OAuth client (S-1), then run S-2 through S-7.
+Consent for one account (personal), then S-3 through S-7.
